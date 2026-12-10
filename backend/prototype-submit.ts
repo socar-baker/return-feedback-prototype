@@ -178,8 +178,12 @@ export interface SubmitPayload {
 
 const visible = (el: Element) => !el.closest('[hidden]');
 const groupOf = (el: Element) => el.closest<HTMLElement>('[data-proto-submit-group]')?.dataset.protoSubmitGroup ?? '';
-/** 항목의 구역 이름 — 항목 목록 바로 앞 제목(청결 상태 · 정비 상태). */
-const sectionOf = (row: HTMLElement) => row.parentElement?.previousElementSibling?.textContent?.trim() ?? '';
+/** 항목의 구역 이름 — 항목 목록 바로 앞 제목(청결 상태 · 정비 상태). 바로 앞이 제목(p)이 아니면(제목 없는 구역 — 2026-12-08 사용자 지시로
+ *  '사진 첨부 아래' 아쉬운 점 펼침의 구역 제목 둘을 지웠다) '' — 앞 태그 줄의 글을 구역 이름으로 읽지 않는다. */
+const sectionOf = (row: HTMLElement) => {
+  const prev = row.parentElement?.previousElementSibling;
+  return prev?.tagName === 'P' ? (prev.textContent?.trim() ?? '') : '';
+};
 
 /** `root` 화면에서 지금 보이는 선택 · 글을 모은다. */
 export function collectSubmit(root: HTMLElement, form: string): SubmitPayload {
